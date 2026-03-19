@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Notes App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #f0f4f8;
+            --bg-secondary: #e6ecf5;
+            --text-primary: #1a3a5c;
+            --text-secondary: #4a6b8a;
+            --text-input: #ffffff;
+            --border-color: #b8cde3;
+            --accent-color: #2563eb;
+            --hover-color: #dce5f0;
+            --shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+            --delete-color: #dc2626;
+            --edit-color: #0ea5e9;
+        }
+
+        html.dark-mode {
+            --bg-primary: #0d0d0d;
+            --bg-secondary: #1a1a1a;
+            --text-primary: #f0f0f0;
+            --text-secondary: #b0b0b0;
+            --text-input: #f0f0f0;
+            --border-color: #2a2a2a;
+            --hover-color: #2a2a2a;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+        }
+
+        html.dark-mode body {
+            background: #000000 !important;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #1a365d 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: var(--accent-color);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .theme-toggle {
+            padding: 10px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            background: rgba(76, 175, 80, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            font-weight: 600;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(76, 175, 80, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.2);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .theme-toggle:active {
+            transform: translateY(0);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .new-note-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        }
+
+        .new-note-section h2 {
+            margin-bottom: 15px;
+            color: var(--accent-color);
+            font-size: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-input);
+            font-family: inherit;
+            resize: vertical;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: rgba(37, 99, 235, 0.6);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            display: inline-block;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: rgba(37, 99, 235, 0.2);
+            color: white;
+            border: 1px solid rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: rgba(37, 99, 235, 0.35);
+            border-color: rgba(37, 99, 235, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-danger {
+            background: rgba(244, 67, 54, 0.2);
+            color: white;
+            padding: 8px 15px;
+            font-size: 12px;
+            border: 1px solid rgba(244, 67, 54, 0.4);
+        }
+
+        .btn-danger:hover {
+            background: rgba(244, 67, 54, 0.35);
+            border-color: rgba(244, 67, 54, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(244, 67, 54, 0.2);
+        }
+
+        .btn-secondary {
+            background: rgba(33, 150, 243, 0.2);
+            color: white;
+            padding: 8px 15px;
+            font-size: 12px;
+            border: 1px solid rgba(33, 150, 243, 0.4);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(33, 150, 243, 0.35);
+            border-color: rgba(33, 150, 243, 0.6);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(33, 150, 243, 0.2);
+        }
+
+        .notes-section {
+            background: #2d3e5f;
+            padding: 20px;
+            border: 1px solid rgba(37, 99, 235, 0.4);
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+        }
+
+        html.dark-mode .notes-section {
+            background: #0d0d0d;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .notes-section h2 {
+            margin-bottom: 20px;
+            color: var(--accent-color);
+            font-size: 20px;
+        }
+
+        .notes-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .note-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        }
+
+        .note-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(37, 99, 235, 0.5);
+            box-shadow: 0 12px 40px rgba(37, 99, 235, 0.15);
+        }
+
+        .note-card h3 {
+            color: var(--accent-color);
+            word-break: break-word;
+        }
+
+        .note-card p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+        }
+
+        .note-card-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: auto;
+        }
+
+        .note-date {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: auto;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state p {
+            font-size: 16px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: rgba(30, 40, 75, 0.95);
+            margin: 5% auto;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            color: var(--accent-color);
+        }
+
+        .close-btn {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--text-secondary);
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-body h3 {
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+
+        .modal-body p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            word-break: break-word;
+            white-space: pre-wrap;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 2px solid rgba(37, 99, 235, 0.3);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-input);
+            font-size: 14px;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+
+        .search-box input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: rgba(37, 99, 235, 0.6);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .success-message {
+            padding: 12px;
+            background: rgba(37, 99, 235, 0.3);
+            border: 1px solid rgba(37, 99, 235, 0.5);
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 8px 32px 0 rgba(37, 99, 235, 0.1);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .clock {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent-color);
+            font-family: 'Courier New', monospace;
+            padding: 8px 16px;
+            background: rgba(37, 99, 235, 0.1);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+            border-radius: 8px;
+            min-width: 120px;
+            text-align: center;
+        }
+
+        .note-card.pinned {
+            border: 2px solid rgba(37, 99, 235, 0.5);
+            background: rgba(37, 99, 235, 0.08);
+        }
+
+        .pin-badge {
+            display: inline-block;
+            font-size: 12px;
+            padding: 4px 8px;
+            background: rgba(37, 99, 235, 0.2);
+            border-radius: 4px;
+            margin-bottom: 10px;
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .note-card.locked {
+            opacity: 0.6;
+            border-color: rgba(220, 38, 38, 0.4);
+            position: relative;
+        }
+
+        .note-card.locked::after {
+            content: '🔒';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 20px;
+        }
+
+        .note-card.locked h3,
+        .note-card.locked p,
+        .note-card.locked .note-date {
+            filter: blur(4px);
+        }
+
+        .lock-badge {
+            display: inline-block;
+            font-size: 12px;
+            padding: 4px 8px;
+            background: rgba(220, 38, 38, 0.2);
+            border-radius: 4px;
+            margin-bottom: 10px;
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        .unlock-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .view-mode-toggle {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .view-btn {
+            padding: 8px 12px;
+            border: 1px solid rgba(37, 99, 235, 0.3);
+            border-radius: 8px;
+            background: rgba(37, 99, 235, 0.05);
+            color: var(--accent-color);
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .view-btn:hover {
+            background: rgba(37, 99, 235, 0.15);
+            border-color: rgba(37, 99, 235, 0.5);
+        }
+
+        .view-btn.active {
+            background: rgba(37, 99, 235, 0.25);
+            border-color: rgba(37, 99, 235, 0.6);
+        }
+
+        .trash-btn {
+            padding: 8px 15px;
+            border: 1px solid rgba(220, 38, 38, 0.3);
+            border-radius: 8px;
+            background: rgba(220, 38, 38, 0.05);
+            color: #dc2626;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .trash-btn:hover {
+            background: rgba(220, 38, 38, 0.15);
+            border-color: rgba(220, 38, 38, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .trash-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .trash-item {
+            background: rgba(220, 38, 38, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(220, 38, 38, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .trash-item-content {
+            flex: 1;
+        }
+
+        .trash-item h4 {
+            margin: 0;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .trash-item p {
+            margin: 4px 0 0 0;
+            color: var(--text-secondary);
+            font-size: 12px;
+            max-height: 20px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .trash-item-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: 10px;
+        }
+
+        html.dark-mode .clock {
+            color: #3b82f6;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .menu-btn {
+            display: flex;
+            position: relative;
+            width: 40px;
+            height: 40px;
+            background: rgba(37, 99, 235, 0.1);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-btn:hover {
+            background: rgba(37, 99, 235, 0.2);
+            border-color: rgba(37, 99, 235, 0.5);
+        }
+
+        .menu-btn span {
+            display: block;
+            width: 20px;
+            height: 2px;
+            background: var(--accent-color);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-btn.active span:nth-child(1) {
+            transform: rotate(45deg) translate(8px, 8px);
+        }
+
+        .menu-btn.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-btn.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(8px, -8px);
+        }
+
+        html.dark-mode .menu-btn {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        html.dark-mode .menu-btn:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+
+        html.dark-mode .menu-btn span {
+            background: #3b82f6;
+        }
+
+        .mobile-sidebar {
+            display: none;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .mobile-sidebar.active {
+            display: block;
+        }
+
+        .mobile-sidebar-content {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--bg-primary);
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            overflow-y: auto;
+            animation: slideInLeft 0.3s ease;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .mobile-sidebar-header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .mobile-sidebar-header h2 {
+            color: var(--accent-color);
+            font-size: 20px;
+        }
+
+        .mobile-sidebar-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .mobile-sidebar-close:hover {
+            color: var(--accent-color);
+        }
+
+        .mobile-menu-section {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .mobile-menu-section h3 {
+            color: var(--accent-color);
+            font-size: 14px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .mobile-menu-item {
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            margin-bottom: 8px;
+            background: rgba(37, 99, 235, 0.05);
+            border: 1px solid rgba(37, 99, 235, 0.1);
+        }
+
+        .mobile-menu-item:hover {
+            background: rgba(37, 99, 235, 0.15);
+            border-color: rgba(37, 99, 235, 0.3);
+            transform: translateX(5px);
+        }
+
+        @media (max-width: 768px) {
+            .menu-btn {
+                display: flex;
+            }
+
+            .main-content {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        .calendar-widget {
+            position: relative;
+            display: inline-block;
+        }
+
+        .calendar-toggle {
+            padding: 8px 12px;
+            background: rgba(37, 99, 235, 0.1);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+            border-radius: 8px;
+            color: var(--accent-color);
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .calendar-toggle:hover {
+            background: rgba(37, 99, 235, 0.2);
+            border-color: rgba(37, 99, 235, 0.5);
+        }
+
+        .calendar-popup {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 8px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 100;
+            min-width: 280px;
+        }
+
+        .calendar-popup.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .calendar-header h3 {
+            color: var(--accent-color);
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 6px;
+        }
+
+        .calendar-nav button {
+            background: rgba(37, 99, 235, 0.1);
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            border-radius: 4px;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--accent-color);
+            transition: all 0.3s ease;
+        }
+
+        .calendar-nav button:hover {
+            background: rgba(37, 99, 235, 0.2);
+            border-color: rgba(37, 99, 235, 0.3);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .calendar-day-header {
+            color: var(--accent-color);
+            font-weight: 600;
+            padding: 4px 0;
+        }
+
+        .calendar-day {
+            padding: 6px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            background: rgba(37, 99, 235, 0.05);
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+            font-size: 12px;
+        }
+
+        .calendar-day:hover:not(.other-month) {
+            background: rgba(37, 99, 235, 0.2);
+            color: var(--accent-color);
+        }
+
+        .calendar-day.other-month {
+            opacity: 0.3;
+            cursor: default;
+        }
+
+        .calendar-day.today {
+            background: rgba(37, 99, 235, 0.3);
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        html.dark-mode .calendar-toggle {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #3b82f6;
+        }
+
+        html.dark-mode .calendar-toggle:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+
+        html.dark-mode .calendar-popup {
+            background: #1a1a1a;
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 My Notes</h1>
+            <div class="header-controls">
+                <button class="menu-btn" id="menuBtn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                   
+                </button>
+                <div class="clock" id="clock">00:00:00</div>
+                <button class="theme-toggle" id="themeToggle">☀️ Light Mode</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="new-note-section">
+                    <h2>Create New Note</h2>
+                    <div id="successMessage" style="display: none;" class="success-message"></div>
+                    <form id="noteForm">
+                        <div class="form-group">
+                            <label for="noteTitle">Title</label>
+                            <input 
+                                type="text" 
+                                id="noteTitle" 
+                                placeholder="Enter note title..." 
+                                required
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label for="noteContent">Content</label>
+                            <textarea 
+                                id="noteContent" 
+                                placeholder="Enter note content..." 
+                                required
+                            ></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">✓ Save Note</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Main Notes Area -->
+            <div>
+                <div class="search-box">
+                    <input 
+                        type="text" 
+                        id="searchBox" 
+                        placeholder="🔍 Search notes..."
+                    >
+                </div>
+                <div class="notes-section">
+                    <h2>Your Notes</h2>
+                    <div id="notesList" class="notes-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Note</h2>
+                <button class="close-btn" id="closeEditModal">&times;</button>
+            </div>
+            <form id="editForm">
+                <div class="form-group">
+                    <label for="editTitle">Title</label>
+                    <input type="text" id="editTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="editContent">Content</label>
+                    <textarea id="editContent" required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-danger" id="cancelEditBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Unlock Modal -->
+    <div id="unlockModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔓 Unlock Note</h2>
+                <button class="close-btn" id="closeUnlockModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="unlockMessage" style="margin-bottom: 15px;">This note is locked. Enter your secret code to unlock:</p>
+                <div class="unlock-options">
+                    <input type="password" id="secretCodeInput" placeholder="Enter secret code..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(37, 99, 235, 0.3); background: rgba(37, 99, 235, 0.05); color: var(--text-primary); margin-bottom: 10px;">
+                    <button class="btn btn-primary" id="codeBtn" style="width: 100%;">Unlock with Code</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Set Lock Code Modal -->
+    <div id="setLockModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔒 Lock Note</h2>
+                <button class="close-btn" id="closeSetLockModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 15px;">Set a secret code to lock this note (4+ digits):</p>
+                <input type="password" id="lockCodeInput" placeholder="Enter 4+ digit code..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(37, 99, 235, 0.3); background: rgba(37, 99, 235, 0.05); color: var(--text-primary); margin-bottom: 15px;">
+                <input type="password" id="lockCodeConfirm" placeholder="Confirm code..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid rgba(37, 99, 235, 0.3); background: rgba(37, 99, 235, 0.05); color: var(--text-primary); margin-bottom: 15px;">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="cancelLockBtn">Cancel</button>
+                <button class="btn btn-primary" id="confirmLockBtn">Lock Note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trash Modal -->
+    <div id="trashModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🗑️ Trash</h2>
+                <button class="close-btn" id="closeTrashModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="trashList" class="trash-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div id="previewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="previewTitle"></h2>
+                <button class="close-btn" id="closePreviewModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="previewDate" style="font-size: 12px; color: var(--text-secondary); margin-bottom: 15px;"></p>
+                <p id="previewContent"></p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="editNoteBtn">✏️ Edit</button>
+                <button type="button" class="btn btn-danger" id="deleteNoteBtn">🗑️ Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Modal -->
+    <div id="shareModal" class="modal">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h2>📤 Share Note</h2>
+                <button class="close-btn" id="closeShareModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    <button class="btn btn-primary" id="copyToClipboardBtn" style="width: 100%; justify-content: center; gap: 8px;">📋 Copy to Clipboard</button>
+                    <button class="btn btn-secondary" id="copyLinkBtn" style="width: 100%; justify-content: center; gap: 8px;">🔗 Copy as Link</button>
+                    <button class="btn btn-secondary" id="shareLinkBtn" style="width: 100%; justify-content: center; gap: 8px; display: none;" id="nativeShareBtn">📤 Native Share</button>
+                </div>
+                <div id="sharePreview" style="margin-top: 15px; padding: 12px; background: rgba(37, 99, 235, 0.05); border: 1px solid rgba(37, 99, 235, 0.2); border-radius: 8px; display: none;">
+                    <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Preview:</p>
+                    <p id="sharePreviewTitle" style="font-weight: 600; margin-bottom: 5px;"></p>
+                    <p id="sharePreviewContent" style="font-size: 13px; max-height: 100px; overflow: hidden; text-overflow: ellipsis;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Sidebar -->
+    <div class="mobile-sidebar" id="mobileSidebar">
+        <div class="mobile-sidebar-content">
+            <div class="mobile-sidebar-header">
+                <h2>📝 Menu</h2>
+                <button class="mobile-sidebar-close" id="closeSidebar">&times;</button>
+            </div>
+
+            <div class="mobile-menu-section">
+                <h3>Navigation</h3>
+                <div class="mobile-menu-item" onclick="document.getElementById('noteTitle').focus(); document.getElementById('mobileSidebar').classList.remove('active'); document.getElementById('menuBtn').classList.remove('active');">
+                    ✍️ Create Note
+                </div>
+                <div class="mobile-menu-item" onclick="document.getElementById('searchBox').focus(); document.getElementById('mobileSidebar').classList.remove('active'); document.getElementById('menuBtn').classList.remove('active');">
+                    🔍 Search Notes
+                </div>
+            </div>
+
+            <div class="mobile-menu-section">
+                <h3>Calendar</h3>
+                <button id="calendarToggle" class="mobile-menu-item" type="button" style="text-align: center; padding: 12px; width: 100%; border: 1px solid rgba(37, 99, 235, 0.2); background: rgba(37, 99, 235, 0.05); cursor: pointer; color: var(--text-primary); border-radius: 8px; font-size: 14px; font-weight: 600; transition: all 0.3s ease;">
+                    📅 View Calendar
+                </button>
+                <div id="mobileCalendarView" style="margin-top: 10px; padding: 12px; background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2); border-radius: 8px; display: none;">
+                    <div class="calendar-header">
+                        <h3 id="calendarTitle" style="text-align: center; margin: 0 0 10px 0; color: var(--accent-color); font-size: 14px;">January 2026</h3>
+                        <div class="calendar-nav" style="justify-content: center; margin-bottom: 10px;">
+                            <button type="button" id="prevMonth" style="margin: 0 5px; padding: 6px 12px; background: rgba(37, 99, 235, 0.1); border: 1px solid rgba(37, 99, 235, 0.3); border-radius: 4px; cursor: pointer; color: var(--accent-color); font-weight: 600;">&lt;</button>
+                            <button type="button" id="nextMonth" style="margin: 0 5px; padding: 6px 12px; background: rgba(37, 99, 235, 0.1); border: 1px solid rgba(37, 99, 235, 0.3); border-radius: 4px; cursor: pointer; color: var(--accent-color); font-weight: 600;">&gt;</button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid" style="margin-top: 10px;"></div>
+                </div>
+            </div>
+
+            <div class="mobile-menu-section">
+                <h3>Organization</h3>
+                <div class="mobile-menu-item" onclick="app.openTrashModal(); document.getElementById('mobileSidebar').classList.remove('active'); document.getElementById('menuBtn').classList.remove('active');" style="color: #dc2626;">
+                    🗑️ View Trash
+                </div>
+            </div>
+
+            <div class="mobile-menu-section">
+                <h3>Settings</h3>
+                <div class="mobile-menu-item" onclick="document.getElementById('themeToggle').click(); document.getElementById('mobileSidebar').classList.remove('active'); document.getElementById('menuBtn').classList.remove('active');">
+                    🌓 Toggle Theme
+                </div>
+            </div>
+
+            <div class="mobile-menu-section">
+                <h3>Info</h3>
+                <div class="mobile-menu-item" style="cursor: default; opacity: 0.7;">
+                    📊 Total Notes: <span id="totalNotesCount">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Notes App
+        class NotesApp {
+            constructor() {
+                this.notes = this.loadNotes();
+                this.trash = this.loadTrash();
+                this.currentNoteId = null;
+                this.currentDate = new Date();
+                this.sharedNoteData = null;
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.render();
+                this.loadTheme();
+                this.setupClock();
+                this.setupCalendar();
+                this.checkForSharedNote();
+            }
+
+            setupEventListeners() {
+                // Form submission
+                document.getElementById('noteForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.addNote();
+                });
+
+                // Search
+                document.getElementById('searchBox').addEventListener('input', (e) => {
+                    this.searchNotes(e.target.value);
+                });
+
+                // Theme toggle
+                document.getElementById('themeToggle').addEventListener('click', () => {
+                    this.toggleTheme();
+                });
+
+                // Mobile Menu
+                document.getElementById('menuBtn').addEventListener('click', () => {
+                    this.toggleMobileMenu();
+                });
+
+                document.getElementById('closeSidebar').addEventListener('click', () => {
+                    this.closeMobileMenu();
+                });
+
+                document.getElementById('mobileSidebar').addEventListener('click', (e) => {
+                    if (e.target === document.getElementById('mobileSidebar')) {
+                        this.closeMobileMenu();
+                    }
+                });
+
+                // Calendar
+                document.getElementById('calendarToggle').addEventListener('click', () => {
+                    this.toggleCalendar();
+                });
+
+                document.getElementById('prevMonth').addEventListener('click', () => {
+                    this.prevMonth();
+                });
+
+                document.getElementById('nextMonth').addEventListener('click', () => {
+                    this.nextMonth();
+                });
+
+                // Edit Modal
+                document.getElementById('closeEditModal').addEventListener('click', () => {
+                    this.closeEditModal();
+                });
+                document.getElementById('cancelEditBtn').addEventListener('click', () => {
+                    this.closeEditModal();
+                });
+                document.getElementById('editForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveEditNote();
+                });
+
+                // Preview Modal
+                document.getElementById('closePreviewModal').addEventListener('click', () => {
+                    this.closePreviewModal();
+                });
+                document.getElementById('editNoteBtn').addEventListener('click', () => {
+                    this.openEditModal(this.currentNoteId);
+                });
+                document.getElementById('deleteNoteBtn').addEventListener('click', () => {
+                    if (confirm('Are you sure you want to delete this note?')) {
+                        this.deleteNote(this.currentNoteId);
+                        this.closePreviewModal();
+                    }
+                });
+
+                // Share Modal
+                document.getElementById('closeShareModal').addEventListener('click', () => {
+                    this.closeShareModal();
+                });
+                document.getElementById('copyToClipboardBtn').addEventListener('click', () => {
+                    this.copyNoteToClipboard();
+                });
+                document.getElementById('copyLinkBtn').addEventListener('click', () => {
+                    this.copyNoteAsLink();
+                });
+                document.getElementById('shareLinkBtn').addEventListener('click', () => {
+                    this.nativeShareNote();
+                });
+
+                // Close modals on outside click
+                window.addEventListener('click', (e) => {
+                    const editModal = document.getElementById('editModal');
+                    const previewModal = document.getElementById('previewModal');
+                    const trashModal = document.getElementById('trashModal');
+                    const unlockModal = document.getElementById('unlockModal');
+                    const setLockModal = document.getElementById('setLockModal');
+                    const shareModal = document.getElementById('shareModal');
+                    if (e.target === editModal) {
+                        this.closeEditModal();
+                    }
+                    if (e.target === previewModal) {
+                        this.closePreviewModal();
+                    }
+                    if (e.target === trashModal) {
+                        this.closeTrashModal();
+                    }
+                    if (e.target === unlockModal) {
+                        this.closeUnlockModal();
+                    }
+                    if (e.target === setLockModal) {
+                        this.closeSetLockModal();
+                    }
+                    if (e.target === shareModal) {
+                        this.closeShareModal();
+                    }
+                });
+
+                // Trash Modal Close Button
+                document.getElementById('closeTrashModal').addEventListener('click', () => {
+                    this.closeTrashModal();
+                });
+                // Unlock Modal Listeners
+                document.getElementById('closeUnlockModal').addEventListener('click', () => {
+                    this.closeUnlockModal();
+                });
+                document.getElementById('codeBtn').addEventListener('click', () => {
+                    this.unlockWithCode();
+                });
+
+                // Lock Modal Listeners
+                document.getElementById('closeSetLockModal').addEventListener('click', () => {
+                    this.closeSetLockModal();
+                });
+                document.getElementById('cancelLockBtn').addEventListener('click', () => {
+                    this.closeSetLockModal();
+                });
+                document.getElementById('confirmLockBtn').addEventListener('click', () => {
+                    this.confirmLockNote();
+                });
+
+                window.addEventListener('click', (e) => {
+                    const editModal = document.getElementById('editModal');
+                    const previewModal = document.getElementById('previewModal');
+                    const trashModal = document.getElementById('trashModal');
+                    const unlockModal = document.getElementById('unlockModal');
+                    const setLockModal = document.getElementById('setLockModal');
+                    if (e.target === editModal) {
+                        this.closeEditModal();
+                    }
+                    if (e.target === previewModal) {
+                        this.closePreviewModal();
+                    }
+                    if (e.target === trashModal) {
+                        this.closeTrashModal();
+                    }
+                    if (e.target === unlockModal) {
+                        this.closeUnlockModal();
+                    }
+                    if (e.target === setLockModal) {
+                        this.closeSetLockModal();
+                    }
+                });
+            }
+
+            addNote() {
+                const title = document.getElementById('noteTitle').value.trim();
+                const content = document.getElementById('noteContent').value.trim();
+
+                if (!title || !content) return;
+
+                const note = {
+                    id: Date.now(),
+                    title,
+                    content,
+                    createdAt: new Date().toLocaleString(),
+                    pinned: false
+                };
+
+                this.notes.unshift(note);
+                this.saveNotes();
+                this.clearForm();
+                this.render();
+                this.showSuccessMessage('Note created successfully!');
+            }
+
+            deleteNote(id) {
+                const note = this.notes.find(n => n.id === id);
+                if (note) {
+                    this.notes = this.notes.filter(note => note.id !== id);
+                    this.trash.push(note);
+                    this.saveNotes();
+                    this.saveTrash();
+                    this.render();
+                    this.showSuccessMessage('Note moved to trash!');
+                }
+            }
+
+            togglePin(id) {
+                const note = this.notes.find(n => n.id === id);
+                if (note) {
+                    note.pinned = !note.pinned;
+                    this.saveNotes();
+                    this.render();
+                    this.showSuccessMessage(note.pinned ? 'Note pinned!' : 'Note unpinned!');
+                }
+            }
+
+            saveNotes() {
+                localStorage.setItem('notes', JSON.stringify(this.notes));
+            }
+
+            loadNotes() {
+                const stored = localStorage.getItem('notes');
+                return stored ? JSON.parse(stored) : [];
+            }
+
+            clearForm() {
+                document.getElementById('noteForm').reset();
+            }
+
+            render() {
+                const notesList = document.getElementById('notesList');
+                
+                // Update total notes count
+                document.getElementById('totalNotesCount').textContent = this.notes.length;
+                
+                if (this.notes.length === 0) {
+                    notesList.innerHTML = '<div class="empty-state"><p>No notes yet. Create your first note!</p></div>';
+                    return;
+                }
+
+                // Sort notes: pinned first, then by creation date
+                const sortedNotes = [...this.notes].sort((a, b) => {
+                    if (a.pinned && !b.pinned) return -1;
+                    if (!a.pinned && b.pinned) return 1;
+                    return 0;
+                });
+                
+                notesList.innerHTML = sortedNotes.map(note => `
+                    <div class="note-card ${note.pinned ? 'pinned' : ''} ${note.locked ? 'locked' : ''}">
+                        ${note.pinned ? '<div class="pin-badge">Pinned</div>' : ''}
+                        ${note.locked ? '<div class="lock-badge">🔒 Locked</div>' : ''}
+                        <h3>${this.escapeHtml(note.title)}</h3>
+                        <p>${this.escapeHtml(note.content)}</p>
+                        <div class="note-date">${note.createdAt}</div>
+                        <div class="note-card-footer">
+                            <button class="btn btn-secondary" onclick="app.openPreviewModal(${note.id})">Preview</button>
+                            <button class="btn btn-secondary" onclick="app.togglePin(${note.id})">${note.pinned ? '📌 Unpin' : '📍 Pin'}</button>
+                            <button class="btn btn-secondary" onclick="app.toggleLock(${note.id})">${note.locked ? '🔓 Unlock' : '🔒 Lock'}</button>
+                            <button class="btn btn-secondary" onclick="app.shareNote(${note.id})">📤 Share</button>
+                            <button class="btn btn-danger" onclick="app.deleteNote(${note.id})">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            searchNotes(query) {
+                const filtered = this.notes.filter(note => 
+                    note.title.toLowerCase().includes(query.toLowerCase()) ||
+                    note.content.toLowerCase().includes(query.toLowerCase())
+                );
+
+                const notesList = document.getElementById('notesList');
+                
+                if (filtered.length === 0) {
+                    notesList.innerHTML = '<div class="empty-state"><p>No notes found.</p></div>';
+                    return;
+                }
+
+                // Sort filtered notes: pinned first
+                const sortedNotes = [...filtered].sort((a, b) => {
+                    if (a.pinned && !b.pinned) return -1;
+                    if (!a.pinned && b.pinned) return 1;
+                    return 0;
+                });
+
+                notesList.innerHTML = sortedNotes.map(note => `
+                    <div class="note-card ${note.pinned ? 'pinned' : ''} ${note.locked ? 'locked' : ''}">
+                        ${note.pinned ? '<div class="pin-badge">📌 Pinned</div>' : ''}
+                        ${note.locked ? '<div class="lock-badge">🔒 Locked</div>' : ''}
+                        <h3>${this.escapeHtml(note.title)}</h3>
+                        <p>${this.escapeHtml(note.content)}</p>
+                        <div class="note-date">${note.createdAt}</div>
+                        <div class="note-card-footer">
+                            <button class="btn btn-secondary" onclick="app.openPreviewModal(${note.id})">👁️ Preview</button>
+                            <button class="btn btn-secondary" onclick="app.togglePin(${note.id})">${note.pinned ? '📌 Unpin' : '📍 Pin'}</button>
+                            <button class="btn btn-secondary" onclick="app.toggleLock(${note.id})">${note.locked ? '🔓 Unlock' : '🔒 Lock'}</button>
+                            <button class="btn btn-secondary" onclick="app.shareNote(${note.id})">📤 Share</button>
+                            <button class="btn btn-danger" onclick="app.deleteNote(${note.id})">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            openPreviewModal(id) {
+                const note = this.notes.find(n => n.id === id);
+                if (!note) return;
+
+                if (note.locked) {
+                    this.currentNoteId = id;
+                    this.openUnlockModal();
+                    return;
+                }
+
+                this.currentNoteId = id;
+                document.getElementById('previewTitle').textContent = note.title;
+                document.getElementById('previewDate').textContent = `Created: ${note.createdAt}`;
+                document.getElementById('previewContent').textContent = note.content;
+                document.getElementById('previewModal').style.display = 'block';
+            }
+
+            closePreviewModal() {
+                document.getElementById('previewModal').style.display = 'none';
+                this.currentNoteId = null;
+                // Show buttons again (in case they were hidden for shared note)
+                document.getElementById('editNoteBtn').style.display = 'block';
+                document.getElementById('deleteNoteBtn').style.display = 'block';
+            }
+
+            openEditModal(id) {
+                const note = this.notes.find(n => n.id === id);
+                if (!note) return;
+
+                this.currentNoteId = id;
+                document.getElementById('editTitle').value = note.title;
+                document.getElementById('editContent').value = note.content;
+                document.getElementById('editModal').style.display = 'block';
+                document.getElementById('previewModal').style.display = 'none';
+            }
+
+            closeEditModal() {
+                document.getElementById('editModal').style.display = 'none';
+                this.currentNoteId = null;
+            }
+
+            saveEditNote() {
+                const title = document.getElementById('editTitle').value.trim();
+                const content = document.getElementById('editContent').value.trim();
+
+                if (!title || !content) return;
+
+                const note = this.notes.find(n => n.id === this.currentNoteId);
+                if (note) {
+                    note.title = title;
+                    note.content = content;
+                    this.saveNotes();
+                    this.render();
+                    this.closeEditModal();
+                    this.showSuccessMessage('Note updated successfully!');
+                }
+            }
+
+            toggleTheme() {
+                const html = document.documentElement;
+                html.classList.toggle('dark-mode');
+                localStorage.setItem('theme', html.classList.contains('dark-mode') ? 'dark' : 'light');
+                this.updateThemeButton();
+            }
+
+            loadTheme() {
+                const theme = localStorage.getItem('theme');
+                if (theme === 'dark') {
+                    document.documentElement.classList.add('dark-mode');
+                }
+                this.updateThemeButton();
+            }
+
+            updateThemeButton() {
+                const btn = document.getElementById('themeToggle');
+                const isDark = document.documentElement.classList.contains('dark-mode');
+                btn.textContent = isDark ? '🌙 Dark Mode' : '☀️ Light Mode';
+            }
+
+            showSuccessMessage(message) {
+                const msgDiv = document.getElementById('successMessage');
+                msgDiv.textContent = message;
+                msgDiv.style.display = 'block';
+                setTimeout(() => {
+                    msgDiv.style.display = 'none';
+                }, 3000);
+            }
+
+            setupClock() {
+                this.updateClock();
+                setInterval(() => this.updateClock(), 1000);
+            }
+
+            updateClock() {
+                const clockElement = document.getElementById('clock');
+                const now = new Date();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                clockElement.textContent = `${hours}:${minutes}:${seconds}`;
+            }
+
+            toggleMobileMenu() {
+                const sidebar = document.getElementById('mobileSidebar');
+                const menuBtn = document.getElementById('menuBtn');
+                sidebar.classList.add('active');
+                menuBtn.classList.add('active');
+            }
+
+            closeMobileMenu() {
+                const sidebar = document.getElementById('mobileSidebar');
+                const menuBtn = document.getElementById('menuBtn');
+                sidebar.classList.remove('active');
+                menuBtn.classList.remove('active');
+            }
+
+            setupCalendar() {
+                this.renderCalendar();
+            }
+
+            toggleCalendar() {
+                const calendarView = document.getElementById('mobileCalendarView');
+                if (calendarView) {
+                    const isHidden = calendarView.style.display === 'none' || calendarView.style.display === '';
+                    calendarView.style.display = isHidden ? 'block' : 'none';
+                    if (isHidden) {
+                        this.renderCalendar();
+                    }
+                }
+            }
+
+            closeCalendar() {
+                const calendarView = document.getElementById('mobileCalendarView');
+                calendarView.style.display = 'none';
+            }
+
+            prevMonth() {
+                this.currentDate.setMonth(this.currentDate.getMonth() - 1);
+                this.renderCalendar();
+            }
+
+            nextMonth() {
+                this.currentDate.setMonth(this.currentDate.getMonth() + 1);
+                this.renderCalendar();
+            }
+
+            renderCalendar() {
+                const year = this.currentDate.getFullYear();
+                const month = this.currentDate.getMonth();
+                
+                const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                    'July', 'August', 'September', 'October', 'November', 'December'];
+                const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                
+                document.getElementById('calendarTitle').textContent = `${monthNames[month]} ${year}`;
+                
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const today = new Date();
+                
+                let html = '';
+                
+                // Day headers
+                dayNames.forEach(day => {
+                    html += `<div class="calendar-day-header">${day}</div>`;
+                });
+                
+                // Empty cells for days before month starts
+                for (let i = 0; i < firstDay; i++) {
+                    html += `<div class="calendar-day other-month"></div>`;
+                }
+                
+                // Days of month
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const isToday = day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+                    const todayClass = isToday ? 'today' : '';
+                    html += `<div class="calendar-day ${todayClass}">${day}</div>`;
+                }
+                
+                document.getElementById('calendarGrid').innerHTML = html;
+            }
+
+            logout() {
+                if (confirm('Are you sure you want to logout?')) {
+                    localStorage.clear();
+                    alert('Notes cleared and logged out!');
+                    location.reload();
+                }
+            }
+
+            checkForSharedNote() {
+                const hash = window.location.hash;
+                if (hash.includes('share=')) {
+                    try {
+                        const encodedData = hash.split('share=')[1];
+                        const shareData = JSON.parse(atob(encodedData));
+                        
+                        // Store shared note data
+                        this.sharedNoteData = shareData;
+                        
+                        // Display the shared note in preview modal after a brief delay
+                        setTimeout(() => {
+                            document.getElementById('previewTitle').textContent = shareData.title;
+                            document.getElementById('previewDate').textContent = `Shared: ${shareData.createdAt}`;
+                            document.getElementById('previewContent').textContent = shareData.content;
+                            
+                            // Hide edit and delete buttons for shared notes
+                            document.getElementById('editNoteBtn').style.display = 'none';
+                            document.getElementById('deleteNoteBtn').style.display = 'none';
+                            
+                            document.getElementById('previewModal').style.display = 'block';
+                        }, 100);
+                    } catch (err) {
+                        console.error('Error decoding shared note:', err);
+                    }
+                }
+            }
+
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+
+
+            saveTrash() {
+                localStorage.setItem('trash', JSON.stringify(this.trash));
+            }
+
+            loadTrash() {
+                const stored = localStorage.getItem('trash');
+                return stored ? JSON.parse(stored) : [];
+            }
+
+            shareNote(id) {
+                this.currentNoteId = id;
+                const note = this.notes.find(n => n.id === id);
+                if (!note) return;
+
+                // Show share modal
+                document.getElementById('shareModal').style.display = 'block';
+                document.getElementById('sharePreviewTitle').textContent = note.title;
+                document.getElementById('sharePreviewContent').textContent = note.content;
+                document.getElementById('sharePreview').style.display = 'block';
+
+                // Show native share button only if Web Share API is available
+                const nativeShareBtn = document.getElementById('shareLinkBtn');
+                if (navigator.share) {
+                    nativeShareBtn.style.display = 'block';
+                } else {
+                    nativeShareBtn.style.display = 'none';
+                }
+            }
+
+            openShareModal() {
+                document.getElementById('shareModal').style.display = 'block';
+            }
+
+            closeShareModal() {
+                document.getElementById('shareModal').style.display = 'none';
+            }
+
+            copyNoteToClipboard() {
+                const note = this.notes.find(n => n.id === this.currentNoteId);
+                if (!note) return;
+
+                const text = `${note.title}\n\n${note.content}`;
+                navigator.clipboard.writeText(text).then(() => {
+                    this.showSuccessMessage('Note copied to clipboard!');
+                    this.closeShareModal();
+                }).catch(err => {
+                    alert('Failed to copy to clipboard');
+                    console.error(err);
+                });
+            }
+
+            copyNoteAsLink() {
+                const note = this.notes.find(n => n.id === this.currentNoteId);
+                if (!note) return;
+
+                // Create a shareable link with base64 encoded note data
+                const shareData = {
+                    title: note.title,
+                    content: note.content,
+                    createdAt: note.createdAt
+                };
+                
+                const encodedData = btoa(JSON.stringify(shareData));
+                const shareUrl = `${window.location.href}#share=${encodedData}`;
+                
+                navigator.clipboard.writeText(shareUrl).then(() => {
+                    this.showSuccessMessage('Shareable link copied to clipboard!');
+                    this.closeShareModal();
+                }).catch(err => {
+                    alert('Failed to copy link');
+                    console.error(err);
+                });
+            }
+
+            nativeShareNote() {
+                const note = this.notes.find(n => n.id === this.currentNoteId);
+                if (!note || !navigator.share) return;
+
+                const shareText = `${note.title}\n\n${note.content}`;
+                
+                navigator.share({
+                    title: note.title,
+                    text: shareText
+                }).then(() => {
+                    this.showSuccessMessage('Note shared successfully!');
+                    this.closeShareModal();
+                }).catch(err => {
+                    if (err.name !== 'AbortError') {
+                        console.log('Error sharing:', err);
+                    }
+                });
+            }
+
+            openTrashModal() {
+                document.getElementById('trashModal').style.display = 'block';
+                this.renderTrash();
+            }
+
+            closeTrashModal() {
+                document.getElementById('trashModal').style.display = 'none';
+            }
+
+            renderTrash() {
+                const trashList = document.getElementById('trashList');
+                
+                if (this.trash.length === 0) {
+                    trashList.innerHTML = '<div class="empty-state"><p>Trash is empty</p></div>';
+                    return;
+                }
+
+                trashList.innerHTML = this.trash.map(note => `
+                    <div class="trash-item">
+                        <div class="trash-item-content">
+                            <h4>${this.escapeHtml(note.title)}</h4>
+                            <p>${this.escapeHtml(note.content)}</p>
+                        </div>
+                        <div class="trash-item-actions">
+                            <button class="btn btn-secondary" onclick="app.restoreTrashNote(${note.id})">↩️ Restore</button>
+                            <button class="btn btn-danger" onclick="app.permanentlyDeleteTrashNote(${note.id})">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            restoreTrashNote(id) {
+                const note = this.trash.find(n => n.id === id);
+                if (note) {
+                    this.trash = this.trash.filter(n => n.id !== id);
+                    this.notes.unshift(note);
+                    this.saveNotes();
+                    this.saveTrash();
+                    this.render();
+                    this.renderTrash();
+                    this.showSuccessMessage('Note restored!');
+                }
+            }
+
+            permanentlyDeleteTrashNote(id) {
+                if (confirm('Permanently delete this note? This cannot be undone.')) {
+                    this.trash = this.trash.filter(n => n.id !== id);
+                    this.saveTrash();
+                    this.renderTrash();
+                    this.showSuccessMessage('Note permanently deleted!');
+                }
+            }
+
+            toggleLock(id) {
+                const note = this.notes.find(n => n.id === id);
+                if (!note) return;
+
+                if (note.locked) {
+                    this.currentNoteId = id;
+                    this.openUnlockModal();
+                } else {
+                    this.currentNoteId = id;
+                    this.openSetLockModal();
+                }
+            }
+
+            openSetLockModal() {
+                document.getElementById('setLockModal').style.display = 'block';
+                document.getElementById('lockCodeInput').value = '';
+                document.getElementById('lockCodeConfirm').value = '';
+            }
+
+            closeSetLockModal() {
+                document.getElementById('setLockModal').style.display = 'none';
+            }
+
+            confirmLockNote() {
+                const code = document.getElementById('lockCodeInput').value.trim();
+                const confirm_code = document.getElementById('lockCodeConfirm').value.trim();
+
+                if (!code || !confirm_code) {
+                    alert('Please enter a code');
+                    return;
+                }
+
+                if (code !== confirm_code) {
+                    alert('Codes do not match');
+                    return;
+                }
+
+                if (code.length < 4) {
+                    alert('Code must be at least 4 characters');
+                    return;
+                }
+
+                const note = this.notes.find(n => n.id === this.currentNoteId);
+                if (note) {
+                    note.locked = true;
+                    note.lockCode = code;
+                    this.saveNotes();
+                    this.render();
+                    this.closeSetLockModal();
+                    this.showSuccessMessage('Note locked!');
+                    this.currentNoteId = null;
+                }
+            }
+
+            openUnlockModal() {
+                document.getElementById('unlockModal').style.display = 'block';
+                document.getElementById('secretCodeInput').value = '';
+            }
+
+            closeUnlockModal() {
+                document.getElementById('unlockModal').style.display = 'none';
+            }
+
+            unlockWithCode() {
+                const code = document.getElementById('secretCodeInput').value.trim();
+                const note = this.notes.find(n => n.id === this.currentNoteId);
+
+                if (!note) return;
+
+                if (note.lockCode === code) {
+                    this.unlockNoteImmediate();
+                    this.showSuccessMessage('Note unlocked!');
+                } else {
+                    alert('Incorrect code');
+                }
+            }
+
+            unlockNoteImmediate() {
+                const note = this.notes.find(n => n.id === this.currentNoteId);
+                if (note) {
+                    note.locked = false;
+                    this.saveNotes();
+                    this.render();
+                    this.closeUnlockModal();
+                    // Show preview after unlocking
+                    const id = this.currentNoteId;
+                    this.currentNoteId = null;
+                    setTimeout(() => {
+                        const previewNote = this.notes.find(n => n.id === id);
+                        if (previewNote) {
+                            this.currentNoteId = id;
+                            document.getElementById('previewTitle').textContent = previewNote.title;
+                            document.getElementById('previewDate').textContent = `Created: ${previewNote.createdAt}`;
+                            document.getElementById('previewContent').textContent = previewNote.content;
+                            document.getElementById('previewModal').style.display = 'block';
+                        }
+                    }, 100);
+                }
+            }
+
+        }
+
+        // Initialize app
+        const app = new NotesApp();
+    </script>
+</body>
+</html>
